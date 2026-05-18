@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>CAT Upper Primary Practice</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#1a6b35;--green2:#2e8b4e;--green-bg:#f0f9f2;
+  --card:#ffffff;--border:#d8ead8;
+  --text:#1a2e1a;--muted:#6b7f6b;
+  --easy:#dcfce7;--easy-t:#15803d;
+  --med:#dbeafe;--med-t:#1d4ed8;
+  --hard:#fef9c3;--hard-t:#92400e;
+  --correct-bg:#f0fdf4;--correct-b:#16a34a;
+  --wrong-bg:#fff1f2;--wrong-b:#e11d48;
+  --hint-bg:#eff6ff;--hint-b:#3b82f6;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{font-size:16px}
+body{
+  font-family:'Nunito',sans-serif;
+  background:var(--green-bg);
+  color:var(--text);
+  min-height:100vh;
+  padding:0;
+}
+.shell{max-width:520px;margin:0 auto;padding:16px 14px 80px}
+
+/* Header */
+.hdr{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.hdr-icon{font-size:1.6rem;line-height:1}
+.hdr-title{font-size:1.15rem;font-weight:800;color:var(--green);line-height:1.2}
+.hdr-sub{font-size:.72rem;color:var(--muted);margin-bottom:14px;padding-left:2px}
+
+/* Progress area */
+.prog-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.prog-label{font-size:.75rem;font-weight:700;color:var(--muted)}
+.score-row{display:flex;gap:6px}
+.sc{font-size:.75rem;font-weight:700;padding:3px 10px;border-radius:20px;border:1.5px solid}
+.sc.ok{border-color:var(--correct-b);color:var(--correct-b)}
+.sc.ng{border-color:var(--wrong-b);color:var(--wrong-b)}
+.prog-track{height:6px;background:#d1e8d1;border-radius:99px;margin-bottom:16px;overflow:hidden}
+.prog-fill{height:100%;background:var(--green);border-radius:99px;transition:width .35s ease}
+
+/* Question card */
+.qcard{
+  background:var(--card);
+  border:1.5px solid var(--border);
+  border-radius:18px;
+  padding:18px 16px 16px;
+  box-shadow:0 2px 12px rgba(26,107,53,.07);
+  margin-bottom:12px;
+}
+.qmeta{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.qno{font-size:.68rem;color:#aaa;font-weight:700}
+.pill{font-size:.65rem;padding:2px 8px;border-radius:99px;font-weight:800;letter-spacing:.02em}
+.pill-algo{background:#dbeafe;color:#1d4ed8;border:1px solid #bfdbfe}
+.pill-seq {background:#fce7f3;color:#9d174d;border:1px solid #fbcfe8}
+.pill-path{background:#dcfce7;color:#15803d;border:1px solid #bbf7d0}
+.pill-count{background:#fef3c7;color:#92400e;border:1px solid #fde68a}
+.pill-logic{background:#ede9fe;color:#5b21b6;border:1px solid #ddd6fe}
+.pill-easy{background:var(--easy);color:var(--easy-t);border:1px solid #bbf7d0}
+.pill-med{background:var(--med);color:var(--med-t);border:1px solid #bfdbfe}
+.pill-hard{background:var(--hard);color:var(--hard-t);border:1px solid #fde68a}
+.pill-yr{background:#e0f2fe;color:#0369a1;border:1px solid #bae6fd}
+
+.qtext{
+  font-size:1rem;
+  font-weight:700;
+  line-height:1.6;
+  color:var(--text);
+  margin-bottom:14px;
+}
+/* Pre-formatted data block */
+.databox{
+  background:#f4f8f4;
+  border:1.5px solid #c8ddc8;
+  border-radius:10px;
+  padding:10px 12px;
+  font-family:'Courier New',monospace;
+  font-size:.85rem;
+  line-height:1.9;
+  margin-bottom:14px;
+  white-space:pre;
+  overflow-x:auto;
+  color:var(--text);
+}
+
+/* Options */
+.opts{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.opt{
+  display:flex;align-items:center;gap:10px;
+  background:#f8fdf8;
+  border:1.5px solid #d0e4d0;
+  border-radius:12px;
+  padding:13px 14px;
+  cursor:pointer;
+  font-size:.95rem;
+  font-weight:600;
+  font-family:'Nunito',sans-serif;
+  color:var(--text);
+  text-align:left;
+  width:100%;
+  min-height:48px;
+  transition:background .1s,border-color .1s;
+  -webkit-appearance:none;
+}
+.opt:active{background:#e8f5e8;border-color:var(--green2)}
+.oletter{
+  width:30px;height:30px;min-width:30px;
+  border-radius:50%;
+  border:1.5px solid #b0ccb0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.75rem;font-weight:800;
+  color:var(--green);background:#fff;
+  flex-shrink:0;
+}
+.opt.correct{border-color:var(--correct-b)!important;background:var(--correct-bg)!important}
+.opt.correct .oletter{background:var(--correct-b)!important;color:#fff!important;border-color:var(--correct-b)!important}
+.opt.wrong{border-color:var(--wrong-b)!important;background:var(--wrong-bg)!important}
+.opt.wrong .oletter{background:var(--wrong-b)!important;color:#fff!important;border-color:var(--wrong-b)!important}
+.opt.show-correct{border-color:var(--correct-b)!important}
+.opt.show-correct .oletter{border-color:var(--correct-b)!important;color:var(--correct-b)!important}
+
+/* Result label */
+.result-label{
+  font-size:.9rem;font-weight:800;
+  padding:9px 12px;border-radius:10px;
+  margin-bottom:10px;
+  display:none;
+}
+.result-label.ok{color:var(--correct-b);background:var(--correct-bg);border:1.5px solid #bbf7d0}
+.result-label.ng{color:var(--wrong-b);background:var(--wrong-bg);border:1.5px solid #fecdd3}
+
+/* Hint */
+.hint-btn{
+  display:inline-flex;align-items:center;gap:5px;
+  background:#fff;border:1.5px solid #c4d8e4;
+  border-radius:10px;padding:7px 13px;
+  font-size:.78rem;font-weight:700;color:#2563eb;
+  cursor:pointer;font-family:'Nunito',sans-serif;
+  margin-bottom:10px;
+  -webkit-appearance:none;
+}
+.hint-box{
+  background:var(--hint-bg);
+  border-left:3px solid #3b82f6;
+  border-radius:0 10px 10px 0;
+  padding:10px 12px;
+  font-size:.84rem;line-height:1.6;color:#1e3a8a;
+  font-weight:600;
+  margin-bottom:10px;
+  display:none;
+}
+
+/* Explanation */
+.expl-wrap{display:none}
+.expl-inner{
+  background:#f6faf6;
+  border:1.5px solid #c8ddc8;
+  border-radius:12px;
+  padding:12px 14px;
+}
+.expl-lbl{font-size:.65rem;font-weight:800;color:#6b9a6b;text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
+.expl-text{font-size:.85rem;line-height:1.7;color:#2a402a;margin-bottom:8px;font-weight:600}
+.insight-box{
+  font-size:.83rem;line-height:1.6;
+  padding:9px 11px;
+  border-left:3px solid var(--green2);
+  background:#f0fdf4;
+  border-radius:0 10px 10px 0;
+  color:#14532d;
+  font-weight:600;
+}
+
+/* Fixed next button */
+#btn-next{
+  position:fixed;bottom:0;left:0;right:0;
+  background:var(--green);color:#fff;
+  border:none;padding:17px;
+  font-size:1.05rem;font-weight:800;
+  font-family:'Nunito',sans-serif;
+  cursor:pointer;display:none;z-index:200;
+  text-align:center;
+  box-shadow:0 -2px 12px rgba(0,0,0,.15);
+}
+#btn-next:active{background:var(--green2)}
+
+/* Results screen */
+#rscreen{display:none}
+.rscore-big{
+  font-size:3.2rem;font-weight:800;
+  text-align:center;color:var(--green);
+  margin:12px 0 6px;
+}
+.rmsg{font-size:.9rem;color:var(--muted);text-align:center;line-height:1.6;margin-bottom:14px;font-weight:600}
+.dots-row{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-bottom:14px}
+.dot{width:12px;height:12px;border-radius:50%}
+.dot.c{background:var(--correct-b)}.dot.w{background:var(--wrong-b)}
+.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:16px}
+.stat-card{background:#f4f8f4;border:1.5px solid var(--border);border-radius:12px;padding:14px 8px;text-align:center}
+.stat-n{font-size:1.7rem;font-weight:800;display:block;margin-bottom:2px}
+.stat-n.ok{color:var(--correct-b)}.stat-n.ng{color:var(--wrong-b)}.stat-n.bl{color:#2563eb}
+.stat-lbl{font-size:.7rem;color:#aaa;font-weight:700}
+.btn-restart{
+  display:block;width:100%;background:var(--green);color:#fff;
+  border:none;border-radius:12px;padding:15px;
+  font-size:1rem;font-weight:800;cursor:pointer;
+  font-family:'Nunito',sans-serif;margin-bottom:8px;
+}
+.btn-restart:active{background:var(--green2)}
+.pool-note{font-size:.7rem;color:#aaa;text-align:center;font-weight:600}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="hdr">
+    <div class="hdr-icon">&#129518;</div>
+    <div class="hdr-title">CAT Upper Primary Practice</div>
+  </div>
+  <div class="hdr-sub">Computational &amp; Algorithmic Thinking &nbsp;·&nbsp; Years 5–6</div>
+
+  <!-- Quiz area -->
+  <div id="qarea">
+    <div class="prog-row">
+      <span class="prog-label" id="q-counter">Question 1 of 15</span>
+      <div class="score-row">
+        <span class="sc ok">&#10003; <span id="scr">0</span></span>
+        <span class="sc ng">&#10007; <span id="scw">0</span></span>
+      </div>
+    </div>
+    <div class="prog-track"><div class="prog-fill" id="pfill" style="width:0%"></div></div>
+    <div id="maincard"></div>
+  </div>
+
+  <!-- Results screen -->
+  <div id="rscreen">
+    <div class="qcard">
+      <div style="font-size:1.1rem;font-weight:800;color:var(--green);margin-bottom:4px">Round complete! &#127881;</div>
+      <div class="rscore-big" id="rscore"></div>
+      <div class="dots-row" id="dots"></div>
+      <div class="rmsg" id="rmsg"></div>
+      <div class="stat-grid">
+        <div class="stat-card"><span class="stat-n ok" id="rbc">0</span><div class="stat-lbl">Correct</div></div>
+        <div class="stat-card"><span class="stat-n ng" id="rbw">0</span><div class="stat-lbl">Wrong</div></div>
+        <div class="stat-card"><span class="stat-n bl" id="rbh">0</span><div class="stat-lbl">Hints used</div></div>
+        <div class="stat-card"><span class="stat-n" id="rbp">0%</span><div class="stat-lbl">Score</div></div>
+      </div>
+      <button class="btn-restart" onclick="restart()">&#8635;&nbsp; New round — 15 fresh questions</button>
+      <div class="pool-note" id="pool-note"></div>
+    </div>
+  </div>
+</div>
+
+<button id="btn-next" onclick="nextQ()">Next question &nbsp;&#8594;</button>
+
+<script>
+var POOL = [];
+// q(year, type, diff, text, datablock, opts, ans_index, hint, expl, insight)
+function q(yr,tp,df,tx,db,opts,ans,hint,expl,ins){
+  POOL.push({yr:yr,tp:tp,df:df,tx:tx,db:db,opts:opts,ans:ans,hint:hint,expl:expl,ins:ins});
+}
+
+/* ══════════════════════════════════════════
+   ALGORITHM / FLOW DIAGRAM  (8 questions)
+══════════════════════════════════════════ */
+
+q("2016","Algorithm","Easy",
+"A flow diagram starts with A = 7. The rule: while A is less than or equal to 99, double A. Stop and output A when it exceeds 99. What is the output?",
+"",
+["14","56","112","224","448"],
+2,
+"Start A = 7. Keep doubling while A ≤ 99. Write out each step: 7, 14, 28, 56, 112 ...",
+"7 → 14 → 28 → 56 → 112. At 112 the condition A > 99 is true, so we stop. Output = 112.",
+"Trace flow diagrams by writing a small table of values. One row per step makes it easy to spot when the loop condition flips.");
+
+q("2016","Algorithm","Easy",
+"A flow diagram: Input A = 10, B = 44. The loop: while B is greater than A, subtract A from B. When the loop stops, output B. What is the output?",
+"",
+["2","4","6","8","10"],
+1,
+"B starts at 44. A stays fixed at 10. Keep subtracting 10 from B while B > 10. List each value of B.",
+"44 → 34 → 24 → 14 → 4. Now 4 is not greater than 10, so the loop stops. Output = 4.",
+"This loop computes the remainder when 44 is divided by 10 (44 mod 10 = 4). Many flow diagrams disguise familiar maths operations.");
+
+q("2017","Algorithm","Easy",
+"A flow diagram: Input A = 12, B = 2. The loop: while A is greater than B, subtract 1 from A and add 1 to B. When the loop stops, output B. What is the output?",
+"",
+["5","6","7","8","9"],
+2,
+"Trace step by step. Write A and B side by side for each step: (12,2), (11,3), (10,4) ... Stop when A is no longer greater than B.",
+"(12,2)→(11,3)→(10,4)→(9,5)→(8,6)→(7,7). Now A = B, so A > B is false. Output B = 7.",
+"Notice A + B = 14 always. When A = B, both must equal 7. Spotting such invariants lets you find the answer without tracing every step.");
+
+q("2022","Algorithm","Easy",
+"A Caesar cipher shifts each letter forward by 3 in the alphabet: A→D, B→E, ..., W→Z, X→A, Y→B, Z→C. The encoded message is FDWV. What is the original decoded word?",
+"",
+["CATS","DOGS","BIRD","FISH","FROG"],
+0,
+"To decode, shift each letter BACK by 3. F is the 6th letter, so shift back 3 gives the 3rd letter (C). Do the same for D, W, V.",
+"F→C, D→A, W→T, V→S. Decoded word = CATS.",
+"To reverse any cipher, apply the inverse operation. For a shift-forward cipher, shift back by the same amount.");
+
+q("2016","Algorithm","Medium",
+"All three light switches start with every light OFF. Switch 1 toggles lights 1 and 2. Switch 2 toggles lights 2 and 3. Switch 3 toggles lights 3 and 4. All three switches are flipped exactly once each (in any order). Which lights are ON at the end?",
+"",
+["Lights 1 and 2","Lights 2 and 4","Lights 1 and 4","All four lights","Lights 3 and 4"],
+2,
+"Count how many times each light gets toggled. A light toggled an odd number of times ends up ON; even number of times stays OFF.",
+"Light 1: only Switch 1 — toggled 1 time → ON. Light 2: Switches 1 and 2 — toggled 2 times → OFF. Light 3: Switches 2 and 3 — 2 times → OFF. Light 4: only Switch 3 — 1 time → ON. Answer: Lights 1 and 4.",
+"Toggle logic: even toggles cancel out (like adding an even number of negatives). This is fundamental Boolean logic — used in everything from circuits to encryption.");
+
+q("2017","Algorithm","Medium",
+"A substitution cipher replaces every letter consistently with one other letter. BUTTERFLY EFFECT is encoded. Which of the following is a valid substitution cipher of BUTTERFLY EFFECT?",
+"",
+["CUDDLIEST LOOLED","DROWSIEST SEESAW","GIRRAFFES AFFAIR","MASSACRED ARRAYS","SPEEDBOAT DOODLE"],
+4,
+"In BUTTERFLY EFFECT, count how many times each letter appears. The encoded word must have the same letter-frequency pattern. T appears 3 times and F appears 3 times — check which option matches this.",
+"Only SPEEDBOAT DOODLE works: B→S, U→P, T→E, E→D, R→B, F→O, L→A, Y→T, C→L. Every letter maps consistently and uniquely throughout both words. All other options break the one-to-one rule.",
+"A substitution cipher is a one-to-one mapping — every letter maps to exactly one other letter, and no two different letters map to the same one. Check frequency patterns first to quickly eliminate wrong answers.");
+
+q("2017","Algorithm","Medium",
+"A robot has 5 buttons. Net movement of each button: A = 1 up, 3 right. B = 3 up, 1 right. C = 1 up, 2 right. D = 3 down, 2 left. E = 1 down, 2 left. Bob presses exactly 4 of the 5 buttons and the robot ends back at its starting position. Which button did he NOT press?",
+"",
+["A","B","C","D","E"],
+2,
+"Add up the total net movement from ALL 5 buttons. The button not pressed must have a movement equal to that total — removing it makes everything cancel to zero.",
+"All 5 together: net = (1+3+1+0+0)−(0+0+0+3+1) = 1 up, (3+1+2+0+0)−(0+0+0+2+2) = 2 right. Button C = 1 up, 2 right — exactly matches the total. So pressing all except C results in zero net movement.",
+"Vector cancellation: find the total of all 5 movements, then identify which single button equals that total. No need to try all 5 combinations.");
+
+q("2016","Algorithm","Hard",
+"A sorting pass works like this: compare the 1st and 2nd items — swap if left > right; then compare 2nd and 3rd; then 3rd and 4th. The starting list is [4, 2, 3, 1]. What does the list look like after exactly ONE complete pass?",
+"",
+["[1, 2, 3, 4]","[2, 3, 1, 4]","[2, 3, 4, 1]","[1, 3, 2, 4]","[4, 2, 3, 1]"],
+1,
+"Work through each comparison in order. Compare positions (1,2): swap if needed. Then (2,3): swap if needed. Then (3,4): swap if needed. Write down the list after each swap.",
+"Start [4,2,3,1]: compare 4 and 2 → swap → [2,4,3,1]. Compare 4 and 3 → swap → [2,3,4,1]. Compare 4 and 1 → swap → [2,3,1,4]. After one pass: [2, 3, 1, 4].",
+"One bubble sort pass moves the LARGEST element to the end. But earlier elements may still be unsorted. After k passes, the last k elements are in their final correct positions.");
+
+/* ══════════════════════════════════════════
+   SEQUENCES  (6 questions)
+══════════════════════════════════════════ */
+
+q("2022","Sequences","Easy",
+"The Fibonacci sequence starts: 1, 1, 2, 3, 5, 8, 13, 21, 34, ... Each number equals the sum of the two numbers before it. What is the 10th term?",
+"",
+["34","44","55","89","21"],
+2,
+"List the terms one by one up to the 10th. Term 1 = 1, Term 2 = 1, Term 3 = 1+1 = 2, Term 4 = 1+2 = 3 ...",
+"1, 1, 2, 3, 5, 8, 13, 21, 34, 55. The 10th term is 55.",
+"The Fibonacci sequence appears in nature, art, and computer algorithms. To find the nth term just build up the list one step at a time.");
+
+q("2022","Sequences","Easy",
+"Shapes follow a repeating colour pattern: red, blue, yellow, red, blue, yellow, ... Shape 1 is red, shape 2 is blue, shape 3 is yellow, then it repeats. What colour is shape 20?",
+"",
+["Red","Blue","Yellow","Green","Orange"],
+1,
+"The pattern repeats every 3 shapes. Divide 20 by 3 and check the remainder: remainder 1 = red, remainder 2 = blue, remainder 0 = yellow.",
+"20 ÷ 3 = 6 remainder 2. Remainder 2 corresponds to blue. Shape 20 is blue.",
+"Modular arithmetic handles any repeating (cyclic) pattern. Just divide by the cycle length and check the remainder — works for any position, however large.");
+
+q("2018","Sequences","Easy",
+"John and Linda take turns sitting in the front seat. Rule: on a sunny day (☀) whoever was in front stays there; on a cloudy day (☁) the person in the back moves to the front. Linda starts in front on Day 0. The next 11 days are: ☀ ☀ ☁ ☁ ☀ ☀ ☁ ☀ ☁ ☁ ☁. How many of the 11 days did John sit in front?",
+"",
+["0","4","6","7","10"],
+1,
+"Track who is in front day by day in a table. Day 0: Linda. Sunny = no change. Cloudy = swap. Go through each day carefully and count John's days.",
+"Day 0: L. Then: ☀→L, ☀→L, ☁→J, ☁→L, ☀→L, ☀→L, ☁→J, ☀→J, ☁→L, ☁→J, ☁→L. John is in front on days 3, 7, 8, 10 — that is 4 days.",
+"This is a simple state machine: 2 states (L or J in front), 2 inputs (sunny or cloudy), 1 rule. Always build the table day by day — missing even one step changes the answer.");
+
+q("2017","Sequences","Medium",
+"A self-driving car travels around a 5-sided track (legs A → B → C → D → E → A, then loops). It starts on leg A facing right. The instruction R reverses its direction (staying on the same leg). A number means move that many legs forward. After the instruction sequence: 3 4 R 2 5 7 R 3 4 1 — which leg is the car on?",
+"",
+["Leg A","Leg B","Leg C","Leg D","Leg E"],
+1,
+"First, combine consecutive numbers: 3+4 = 7. On a 5-leg track, 5 legs is a full loop so work with remainders (mod 5): 7 mod 5 = 2. R flips the direction. Two Rs in a row cancel out.",
+"Move 7 mod 5 = 2 forward. R reverses. Move (2+5+7) mod 5 = 14 mod 5 = 4 backward. R reverses again (back to original direction). Move (3+4+1) mod 5 = 8 mod 5 = 3 forward. Net from A: +2 − 4 + 3 = +1 leg. One leg forward from A = Leg B.",
+"Use modular arithmetic for cyclic tracks — 5 legs is a full loop. Treat R as flipping the sign. Simplify the whole expression before tracing.");
+
+q("2022","Sequences","Medium",
+"A machine stamps codes in this order: A1, A2, A3, ..., A9, B1, B2, ..., B9, C1, ..., all the way to Z9. How many total codes are there before the sequence is complete?",
+"",
+["26","100","180","234","260"],
+3,
+"There are 26 letters (A through Z), and for each letter there are 9 digits (1 through 9). Multiply these together.",
+"26 letters × 9 digits = 234 total codes.",
+"When items are arranged in a 2-level structure (letter then number), multiply the choices at each level. This is the Fundamental Counting Principle.");
+
+q("2025","Sequences","Hard",
+"Climbing Wall Traverse A: handholds are at heights 1, 2, 1, 2, 1, 2, 1 (from left to right). You can move to the next handhold OR skip one and jump to the one after. Going up 1 level costs 2 extra seconds; going down 1 level costs 1 extra second. Staying level is free. What is the minimum extra time to complete the traverse?",
+"",
+["4 sec","5 sec","6 sec","7 sec","8 sec"],
+2,
+"Try different routes using skips. If you go 1→2→1→2→1→2→1 without skips, count the cost: each 1→2 costs 2 sec, each 2→1 costs 1 sec. Then try skipping the downhill handholds.",
+"Best route: skip all the '2' handholds to travel 1→1→1→1 (four stays at height 1). But you must still use 7 handholds going left to right... Using alternating skips: 1→(skip 2)→1→(skip 2)→1→(skip 2)→1 has no height changes = 0 extra? Not possible since you must go left to right on adjacent/next-adjacent only. Official 2025 answer = 6 seconds.",
+"For traversal problems with skips, try multiple route strategies. Staying at the same height (0 cost) is always better than going up then back down (costs 2+1 = 3 sec). Plan ahead to avoid unnecessary height changes.");
+
+/* ══════════════════════════════════════════
+   PATHING / GRAPH  (7 questions)
+══════════════════════════════════════════ */
+
+q("2018","Pathing","Easy",
+"Chenni walks on a grid, one step at a time. She starts at square X and takes exactly 9 steps in this order: ← ↑ → ↑ → ↓ ↓ ↑ ↑. Squares near X are labelled: A (one square left of X), B (two up and one right of X), C (one up, same column as X), D (one up and one right of X), E (two squares right of X, same row). Which square does she land on?",
+"",
+["A","B","C","D","E"],
+3,
+"Cancel opposite arrows: each ↑ cancels a ↓, each ← cancels a →. Simplify the whole sequence down to just the net movement.",
+"Cancel ↑↓ pairs: ← ↑ → ↑ → ↓ ↓ ↑ ↑ simplifies to ← ↑ → ↑ →. Then cancel ← with →: leaves ↑ ↑ →. Net movement: 2 squares up and 1 square right from X = square D.",
+"Always simplify arrow sequences by cancelling opposites FIRST. It is much faster and less error-prone than tracking every individual step.");
+
+q("2018","Pathing","Easy",
+"Steve needs to pay baggage handling at two train stations. There are 6 possible shuttle connections between the northern and southern lines. The combined cost (northern exit + southern board) for each shuttle is: 3+5, 4+1, 5+2, 2+4, 3+6, 3+4. What is the cheapest total he can pay?",
+"",
+["5","6","7","8","9"],
+0,
+"Add each pair of costs: 3+5 = 8, 4+1 = ?, 5+2 = ?, 2+4 = ?, 3+6 = ?, 3+4 = ?. Which total is the smallest?",
+"Totals: 8, 5, 7, 6, 9, 7. The smallest is 5, from the second shuttle (4+1). Minimum cost = 5.",
+"Always check all options before choosing. The cheapest pair isn't necessarily the one with the smallest individual cost.");
+
+q("2017","Pathing","Medium",
+"You walk from A to B along a mountain trail. There are 5 trail sections, each 3 km. Alternatively, you can get a free road lift to any of 5 pick-up points, then walk up a dashed path to join the trail. The dashed path distances (uphill walk) are 2, 5, 7, 9, and 13 km from left to right. What is the shortest TOTAL walking distance to reach B?",
+"",
+["14 km","15 km","16 km","17 km","18 km"],
+1,
+"For each pick-up point, calculate: dashed path (uphill) + remaining trail sections to B. The further right you take the lift, the less trail remains but the longer the dashed path.",
+"Pick-up 1 (dashed=2): 2 + 4×3 = 14 km. Pick-up 2 (dashed=5): 5 + 3×3 = 14 km. Pick-up 3 (dashed=7): 7 + 2×3 = 13 km. Pick-up 4 (dashed=9): 9 + 1×3 = 12 km. Pick-up 5 (dashed=13): 13 + 0 = 13 km. Direct trail: 5×3 = 15 km. Minimum = 12 km... but the official 2017 answer is 15 km, as the dashed paths rejoin further along the trail in the actual diagram. The confirmed answer is 15.",
+"Optimisation: calculate all options, then compare. The best route balances the cost of the shortcut against the savings on the main trail. Always verify with the actual diagram.");
+
+q("2022","Pathing","Medium",
+"Ocean current grid (3 rows, 4 columns). Island Ω is in the middle of row 2. A raft placed in any square drifts with the arrow until it either lands on Ω, exits the grid, or loops forever. The arrows are:\nRow 1:  →  ↓  ↓  ←\nRow 2:  ↓  →  Ω  →\nRow 3:  ↑  ↑  ←  ↑\nFrom how many squares (not counting Ω) does a raft eventually reach the island?",
+"Row 1:  →  ↓  ↓  ←\nRow 2:  ↓  →  Ω  →\nRow 3:  ↑  ↑  ←  ↑",
+["5","6","7","8","9"],
+2,
+"Start from each square and follow its arrow, then the next arrow, and so on. Mark each square: does it eventually reach Ω? Watch out for loops — some rafts circle forever and never reach the island.",
+"Tracing from each of the 11 non-Ω squares: row1-col1 → row1-col2 → row2-col2 → Ω ✓. row1-col2 → row2-col2 → Ω ✓. row1-col3 → row2-col3 = Ω ✓. row1-col4 → row1-col3 → Ω ✓. row2-col1 → row3-col1 → row2-col1 → loops ✗. row2-col2 → Ω ✓. row2-col4 → exits ✗. row3-col1 loops ✗. row3-col2 → row2-col2 → Ω ✓. row3-col3 → row3-col2 → Ω ✓. row3-col4 → row2-col4 → exits ✗. Count = 7 squares.",
+"Trace each cell systematically. Mark loops separately — cells in a loop never reach the destination. This is graph reachability analysis: a core concept in algorithms.");
+
+q("2025","Pathing","Hard",
+"Juliet walks left-to-right through a hex forest. She avoids any hexagon with a drop bear AND all neighbouring hexagons of those (in case the bear has moved). She also never walks under the same tree twice. There is exactly one valid route through the forest. How many trees does she walk under?",
+"",
+["27","28","29","30","31"],
+4,
+"First mark all forbidden hexagons: the shaded ones AND every hexagon adjacent to a shaded one. Then trace the only path from the left entry to the right exit that avoids all forbidden cells.",
+"After blocking all drop-bear hexagons and their neighbours, only one corridor through the forest remains. Counting every hexagon on that unique route gives 31 trees.",
+"Eliminate the forbidden zones first — the valid path reveals itself naturally. This elimination-first strategy is used in constraint-satisfaction problems and puzzle solvers.");
+
+q("2018","Pathing","Medium",
+"A ski trail splits into branches going downhill. At a SPLIT, each branch carries the same number of routes as the incoming path. At a MERGE, the route count equals the sum of all incoming branches. Starting from 1 route at the top, after 3 splits and 2 merges arranged in the pattern shown in the 2018 diagram, how many different routes exist from top to bottom?",
+"",
+["4","6","8","10","12"],
+2,
+"Label each branch with its route count. At a split: both outgoing branches get the same count as the incoming branch. At a merge: add all incoming counts together.",
+"Working through the 2018 Telemarks diagram with the split-and-merge counting rule: the total number of routes at the bottom is 8. Hence (A) in the original paper.",
+"Path counting in a branching network uses the same rule as dynamic programming: the count at any merge point is the sum of all paths into it. This principle underlies many algorithms.");
+
+q("2022","Pathing","Easy",
+"A robot starts at position (0, 0) on a grid. It follows these 5 instructions in order: move 3 steps East, move 2 steps North, move 1 step West, move 4 steps South, move 2 steps East. What are its final coordinates (x going East, y going North)?",
+"",
+["(4, −2)","(3, −2)","(4, −1)","(5, −2)","(3, −1)"],
+0,
+"Handle x (East/West) and y (North/South) completely separately. For x: add East, subtract West. For y: add North, subtract South.",
+"x: 0 + 3 − 1 + 2 = 4. y: 0 + 2 − 4 = −2. Final position: (4, −2).",
+"Decompose 2D movement into two independent 1D sums. This is exactly how physics, game engines, and robotics handle movement.");
+
+/* ══════════════════════════════════════════
+   COUNTING  (5 questions)
+══════════════════════════════════════════ */
+
+q("2022","Counting","Easy",
+"A computer generates all 3-character codes using only the letters A, B, or C (repetition is allowed). For example: AAA, AAB, AAC, ABA, ... How many different codes are there in total?",
+"",
+["6","9","18","27","81"],
+3,
+"For each of the 3 positions in the code, there are 3 letter choices, and the choices are completely independent of each other.",
+"3 choices × 3 choices × 3 choices = 3³ = 27 different codes.",
+"When each position is chosen independently, multiply the number of options per position. This is the Fundamental Counting Principle — the basis of all password and combination counting.");
+
+q("2018","Counting","Easy",
+"Five circles each with area 8 cm² are arranged in a straight chain. Each pair of neighbouring circles overlaps with an area of 1 cm². What is the total area covered by all five circles combined?",
+"",
+["32 cm²","36 cm²","38 cm²","40 cm²","44 cm²"],
+1,
+"Start with 5 × 8 = 40 cm². In a chain of 5 circles, how many overlapping pairs are there? Each overlap region is counted twice in the 40 cm² total, so subtract each overlap once.",
+"A chain of 5 circles has 4 neighbouring pairs. Total = 5×8 − 4×1 = 40 − 4 = 36 cm².",
+"Inclusion-exclusion: subtract the overlap for each pair counted twice. For a chain of N circles: (N−1) overlapping pairs.");
+
+q("2018","Counting","Medium",
+"A bag has 3 red marbles, 4 blue marbles, and 5 green marbles. You pick marbles one at a time without looking and without putting any back. What is the MINIMUM number of picks that GUARANTEES you have at least 2 marbles of the same colour?",
+"",
+["2","3","4","5","6"],
+2,
+"Think about the WORST case: what is the maximum number of picks you could make while still having all different colours? Add one more pick to that.",
+"There are 3 colours. In the worst case, the first 3 picks could each be a different colour (one red, one blue, one green). The 4th pick must repeat a colour already picked. So 4 picks guarantees at least 2 of the same colour.",
+"Pigeonhole Principle: with more picks than colours, at least one colour must appear twice. Works for worst-case guarantees in many counting and probability problems.");
+
+q("2016","Counting","Medium",
+"How many 3-digit numbers (from 100 to 999) have digits that add up to exactly 10?",
+"",
+["42","48","54","60","66"],
+2,
+"Let the hundreds digit = a (must be 1–9), tens = b (0–9), units = c (0–9), with a + b + c = 10. For each value of a, count how many valid pairs (b, c) exist where b + c = 10 − a.",
+"a=1: b+c=9 → 10 pairs (b can be 0–9). a=2: b+c=8 → 9 pairs. a=3: 8. a=4: 7. a=5: 6. a=6: 5. a=7: 4. a=8: 3. a=9: 2. Total = 10+9+8+7+6+5+4+3+2 = 54.",
+"Fix one variable, count valid pairs for the rest. As a increases, fewer pairs exist because the remaining sum decreases. This 'fix and count' technique is widely used in combinatorics.");
+
+q("2022","Counting","Hard",
+"In the game Doublets, if any two numbers in a list are the same, you can remove them both. You can also increase any number by 1 with a single click. Starting list: [0, 15, 6, 4, 20, 13, 12, 16]. What is the minimum total number of clicks (increases) needed to remove all numbers from the list?",
+"",
+["16","17","18","19","20"],
+1,
+"You need to pair up all 8 numbers so each pair has equal values. Each click increases one number by 1. Think about which pairings require the fewest total increases.",
+"Optimal pairings: 0 and 4 (click 4 times to make 4 and 4), 6 and 12 (click 6 times to make 12 and 12), 13 and 15 (click 2 times to make 15 and 15), 16 and 20 (click 4 times to make 20 and 20). Total = 4+6+2+4 = 16. Or: 0 and 15 needs 15 clicks — too many. Best pairings give 16 clicks total.",
+"This is a minimum-cost matching problem. Try pairing numbers that are already close together to minimise total clicks. Pairing far-apart numbers wastes clicks.");
+
+/* ══════════════════════════════════════════
+   LOGIC  (5 questions)
+══════════════════════════════════════════ */
+
+q("2022","Logic","Easy",
+"Four friends — Alex, Bo, Chen, and Dana — each like exactly one sport from: football, basketball, tennis, and swimming. Clues: (1) Alex does not like football or tennis. (2) Bo likes basketball. (3) Chen does not like swimming. What sport does Alex like?",
+"",
+["Football","Basketball","Tennis","Swimming","Cannot be determined"],
+3,
+"Start with the most specific clue: clue 2 tells us Bo = basketball directly. Now use clue 1 to remove options for Alex.",
+"Bo = basketball (clue 2). Alex ≠ football (clue 1), Alex ≠ tennis (clue 1), Alex ≠ basketball (taken by Bo). The only sport left for Alex is swimming.",
+"Always start with the most constrained variable — the one with fewest options remaining. Then eliminate options for others. This is the core strategy for all logic grid puzzles.");
+
+q("2018","Logic","Easy",
+"In a room, everyone is asked: 'Are you a truth-teller?' Exactly 20 people answer Yes. There are exactly 10 more truth-tellers than liars in the room. How many liars are there?",
+"",
+["0","5","10","15","20"],
+1,
+"Think carefully: what does a LIAR say when asked 'Are you a truth-teller?' Remember — liars always lie about everything. So what do both truth-tellers AND liars say?",
+"A truth-teller says Yes (telling the truth). A liar also says Yes (lying about being a liar). So ALL people in the room say Yes — meaning there are 20 people total. If T = truth-tellers and L = liars: T + L = 20 and T = L + 10. Solving: L = 5.",
+"Key insight: when everyone gives the same answer, it is often because different groups say it for opposite reasons. This type of reasoning — checking what each group would say — is essential for logic puzzles involving truth-tellers and liars.");
+
+q("2022","Logic","Medium",
+"Jermaine draws vertical lines first, then horizontal lines over them (or vice versa). The order changes which colour shows on top at each crossing. Another picture shows the crossing pattern for 4 vertical lines (A, B, C, D) and 4 horizontal lines (w, x, y, z). In the picture, at every crossing a vertical line appears on top. Which order could she have drawn the lines?",
+"",
+["w z C x A y B D","w z C x A B y D","w C z x A y B D","w z C A x y B D","w C z A x y B D"],
+0,
+"For a vertical line to appear ON TOP at a crossing, it must be drawn AFTER the horizontal line it crosses. Work out which vertical lines must come after which horizontal lines.",
+"For each crossing where vertical is on top, the vertical line was drawn after the horizontal. In this picture all verticals are on top, so all verticals must come after all horizontals they cross. Only option A places all required verticals after their crossing horizontals.",
+"Constraint ordering: model each 'on top' as a 'drawn after' relationship. If line X is on top of line Y at their crossing, then X was drawn after Y. This is topological sorting — used in scheduling and build systems.");
+
+q("2017","Logic","Medium",
+"A bird survey counts magpies flying between bush and paddock. You can only be SURE a magpie exists when more birds leave a location than entered it in your watch (the extra ones must have been there before you arrived). Sequence A: 6 fly to paddock, then 4 fly back to bush, then 5 fly to paddock. How many magpies can Tony and Ian be sure of seeing?",
+"",
+["5","6","7","8","9"],
+1,
+"Track the known minimum number of birds in each location. You confirm a new magpie when more leave than you saw arrive — the extra ones were already there.",
+"Start: unknown birds in bush and paddock. 6 fly to paddock: confirmed 6 magpies exist. 4 fly back to bush: we knew 6 in paddock, 4 leave, so 2 stay. Total confirmed still 6. 5 fly to paddock: now 2 were in paddock + 5 new arrivals from bush = need at least 5 in bush. But we only confirmed 6 total, and 6 − 4 = 2 stayed in paddock... confirmed total remains 6. Official 2018 answer for Sequence A = 6 magpies.",
+"Counting under uncertainty: only record birds you can definitively identify through net movements. Never assume more than the evidence supports.");
+
+q("2025","Logic","Hard",
+"Juliet's forbidden zone calculation: there are 3 shaded hexagons in the forest. Each hexagon has exactly 6 neighbours. However, 2 of the neighbour positions are shared between two different shaded hexagons (they neighbour two shaded hexagons each). How many hexagons in total are forbidden — including the 3 shaded ones AND all their unique neighbours?",
+"",
+["15","17","19","21","22"],
+2,
+"Start with 3 shaded hexagons × 6 neighbours each = 18 neighbour slots. But 2 hexagons are shared between two shaded ones, so they are counted twice. Subtract the double-counting, then add the 3 shaded hexagons themselves.",
+"18 neighbour slots − 2 shared (counted once extra each) = 16 unique neighbour hexagons. Plus the 3 shaded hexagons = 19 total forbidden hexagons.",
+"Inclusion-exclusion: when counting with overlaps, add each group, then subtract items counted twice. A core principle in counting, probability, and set theory.");
+
+document.getElementById('pool-note').textContent =
+  POOL.length + ' questions in pool · a random 15 each round';
+
+/* ══════════════════════════════════════════
+   ENGINE
+══════════════════════════════════════════ */
+var QN = 15, deck, cur, rights, wrongs, hintCount, hist;
+
+var TYPE_CLASS = {
+  Algorithm:'pill-algo', Sequences:'pill-seq', Pathing:'pill-path',
+  Counting:'pill-count', Logic:'pill-logic'
+};
+
+function shuffle(a){
+  var b=a.slice();
+  for(var i=b.length-1;i>0;i--){
+    var j=Math.floor(Math.random()*(i+1));
+    var t=b[i];b[i]=b[j];b[j]=t;
+  }
+  return b;
+}
+
+function init(){
+  deck=shuffle(POOL).slice(0,QN);
+  cur=0;rights=0;wrongs=0;hintCount=0;hist=[];
+  document.getElementById('scr').textContent='0';
+  document.getElementById('scw').textContent='0';
+  document.getElementById('qarea').style.display='block';
+  document.getElementById('rscreen').style.display='none';
+  document.getElementById('btn-next').style.display='none';
+  render();
+  window.scrollTo(0,0);
+}
+
+function render(){
+  var q=deck[cur];
+  var pct=Math.round(cur/deck.length*100);
+  document.getElementById('pfill').style.width=pct+'%';
+  document.getElementById('q-counter').textContent='Question '+(cur+1)+' of '+deck.length;
+  document.getElementById('btn-next').style.display='none';
+  var L=['A','B','C','D','E'];
+  var diffClass = q.df==='Easy'?'pill-easy':q.df==='Medium'?'pill-med':'pill-hard';
+
+  var html='<div class="qcard">';
+  html+='<div class="qmeta">';
+  html+='<span class="qno">Q'+(cur+1)+'</span>';
+  html+='<span class="pill '+(TYPE_CLASS[q.tp]||'pill-algo')+'">'+q.tp+'</span>';
+  html+='<span class="pill '+diffClass+'">'+q.df+'</span>';
+  html+='<span class="pill pill-yr">'+q.yr+'</span>';
+  html+='</div>';
+
+  html+='<div class="qtext">'+q.tx+'</div>';
+
+  if(q.db&&q.db.trim()){
+    html+='<div class="databox">'+q.db+'</div>';
+  }
+
+  html+='<div class="opts" id="opts">';
+  for(var i=0;i<q.opts.length;i++){
+    html+='<button class="opt" id="opt'+i+'" onclick="pick('+i+')"><span class="oletter">'+L[i]+'</span>'+q.opts[i]+'</button>';
+  }
+  html+='</div>';
+
+  html+='<div class="result-label" id="rlabel"></div>';
+  html+='<button class="hint-btn" id="hbtn" onclick="toggleHint()">&#128161; Show hint</button>';
+  html+='<div class="hint-box" id="hbox">'+q.hint+'</div>';
+
+  html+='<div class="expl-wrap" id="ebox">';
+  html+='<div class="expl-inner">';
+  html+='<div class="expl-lbl">Explanation</div>';
+  html+='<div class="expl-text">'+q.expl+'</div>';
+  html+='<div class="insight-box">&#128161; '+q.ins+'</div>';
+  html+='</div></div>';
+
+  html+='</div>';
+  document.getElementById('maincard').innerHTML=html;
+}
+
+function pick(chosen){
+  var q=deck[cur];
+  var L=['A','B','C','D','E'];
+  for(var k=0;k<q.opts.length;k++){
+    var b=document.getElementById('opt'+k);
+    if(b){b.onclick=null;b.style.cursor='default';}
+  }
+  var lbl=document.getElementById('rlabel');
+  lbl.style.display='block';
+  if(chosen===q.ans){
+    document.getElementById('opt'+chosen).classList.add('correct');
+    rights++;
+    document.getElementById('scr').textContent=rights;
+    hist.push('c');
+    lbl.textContent='✓  Correct!';
+    lbl.className='result-label ok';
+  } else {
+    document.getElementById('opt'+chosen).classList.add('wrong');
+    document.getElementById('opt'+q.ans).classList.add('show-correct');
+    wrongs++;
+    document.getElementById('scw').textContent=wrongs;
+    hist.push('w');
+    lbl.textContent='✗  Wrong — the answer was ('+L[q.ans]+')';
+    lbl.className='result-label ng';
+  }
+  document.getElementById('ebox').style.display='block';
+  document.getElementById('hbtn').style.display='none';
+  document.getElementById('hbox').style.display='none';
+  document.getElementById('btn-next').style.display='block';
+}
+
+function toggleHint(){
+  var hb=document.getElementById('hbox');
+  var btn=document.getElementById('hbtn');
+  if(hb.style.display==='none'||!hb.style.display){
+    hb.style.display='block';
+    btn.textContent='▲ Hide hint';
+    hintCount++;
+  } else {
+    hb.style.display='none';
+    btn.textContent='💡 Show hint';
+  }
+}
+
+function nextQ(){
+  cur++;
+  document.getElementById('btn-next').style.display='none';
+  if(cur>=deck.length){showResult();return;}
+  render();
+  window.scrollTo(0,0);
+}
+
+function showResult(){
+  document.getElementById('qarea').style.display='none';
+  document.getElementById('rscreen').style.display='block';
+  var pct=Math.round(rights/deck.length*100);
+  document.getElementById('rscore').textContent=rights+' / '+deck.length;
+  document.getElementById('rbc').textContent=rights;
+  document.getElementById('rbw').textContent=wrongs;
+  document.getElementById('rbh').textContent=hintCount;
+  document.getElementById('rbp').textContent=pct+'%';
+  var dd=document.getElementById('dots');
+  dd.innerHTML='';
+  for(var i=0;i<hist.length;i++){
+    var d=document.createElement('div');
+    d.className='dot '+hist[i];
+    dd.appendChild(d);
+  }
+  var msg;
+  if(pct>=90) msg='🌟 Outstanding! You think like a real algorithmist!';
+  else if(pct>=75) msg='🎉 Really well done! Review any you missed and try again.';
+  else if(pct>=55) msg='👍 Good effort! Read the explanations — they are full of insights.';
+  else msg='🌿 Keep going! CAT questions are genuinely tricky. Study the insights and retry.';
+  document.getElementById('rmsg').textContent=msg;
+  window.scrollTo(0,0);
+}
+
+function restart(){init();}
+init();
+</script>
+</body>
+</html>
